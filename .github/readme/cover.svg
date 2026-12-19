@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="336" viewBox="0 0 1200 336" role="img" aria-labelledby="name desc">
+<title id="name">IR Generator</title><desc id="desc">Trace one expression through the compiler. Trace an expression.</desc>
+<defs>
+  <linearGradient id="base" x2="1" y2=".35"><stop stop-color="#10182D"/><stop offset="1" stop-color="#1A3047"/></linearGradient>
+  <linearGradient id="tone" x2=".8" y2=".85"><stop stop-color="#F9FBFF"/><stop offset="1" stop-color="#85CEFF"/></linearGradient>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#85CEFF" opacity=".21"/></pattern>
+  <style>
+    text {font-family:Arial,Helvetica,sans-serif}
+    @media (prefers-reduced-motion:no-preference){
+      .pulse {animation:pulse 1.35s ease-in-out 3}
+      .rise {animation:rise 4.2s ease-in-out 1}
+    }
+    @keyframes pulse {0%,100%{opacity:1} 50%{opacity:.38}}
+    @keyframes rise {0%,100%{transform:translateY(0)} 48%{transform:translateY(-9px)}}
+  </style>
+</defs>
+<rect x="0" y="0" width="1200" height="336" rx="26" fill="url(#base)" />
+<rect x="655" y="12" width="530" height="312" rx="26" fill="url(#dots)" />
+<rect x="60" y="49" width="29" height="6" rx="3" fill="#85CEFF" />
+<text x="104" y="59" font-size="17" font-weight="700" fill="#85CEFF" text-anchor="start" letter-spacing="2.2">COMPILER DESIGN   /   PYTHON</text>
+<text x="57" y="144" font-size="72" font-weight="700" fill="#F9FBFF" text-anchor="start" letter-spacing="-2.2">IR Generator</text>
+<text x="60" y="193" font-size="27" font-weight="400" fill="#E0E5F5" text-anchor="start" letter-spacing="0">Trace one expression through the compiler.</text>
+<rect x="60" y="231" width="324" height="58" rx="29" fill="#85CEFF" />
+<text x="85" y="268" font-size="22" font-weight="700" fill="#10182D" text-anchor="start" letter-spacing="-0.5">Trace an expression</text>
+<g transform="translate(335 260)" ><path d="M0 0H22M14 -8L22 0L14 8" fill="none" stroke="#10182D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></g>
+<path d="M909 66L813 153L759 243M813 153L866 243M909 66L1005 153L952 243M1005 153L1059 243" fill="none" stroke="#85CEFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="909" cy="66" r="32" fill="#B4F298" stroke="#85CEFF" stroke-width="2"/><text x="909" y="76" font-size="32" font-weight="700" fill="#121A31" text-anchor="middle" letter-spacing="0">×</text>
+<circle cx="813" cy="153" r="32" fill="#85CEFF" stroke="#85CEFF" stroke-width="2"/><text x="813" y="163" font-size="32" font-weight="700" fill="#121A31" text-anchor="middle" letter-spacing="0">+</text>
+<circle cx="1005" cy="153" r="32" fill="#85CEFF" stroke="#85CEFF" stroke-width="2"/><text x="1005" y="163" font-size="32" font-weight="700" fill="#121A31" text-anchor="middle" letter-spacing="0">+</text>
+<circle cx="759" cy="243" r="28" fill="#121A31" stroke="#85CEFF" stroke-width="2"/><text x="759" y="253" font-size="32" font-weight="700" fill="#F9FBFF" text-anchor="middle" letter-spacing="0">a</text>
+<circle cx="866" cy="243" r="28" fill="#121A31" stroke="#85CEFF" stroke-width="2"/><text x="866" y="253" font-size="32" font-weight="700" fill="#F9FBFF" text-anchor="middle" letter-spacing="0">b</text>
+<circle cx="952" cy="243" r="28" fill="#121A31" stroke="#85CEFF" stroke-width="2"/><text x="952" y="253" font-size="32" font-weight="700" fill="#F9FBFF" text-anchor="middle" letter-spacing="0">b</text>
+<circle cx="1059" cy="243" r="28" fill="#121A31" stroke="#85CEFF" stroke-width="2"/><text x="1059" y="253" font-size="32" font-weight="700" fill="#F9FBFF" text-anchor="middle" letter-spacing="0">a</text>
+<g class="pulse"><path d="M852 153H966" fill="none" stroke="#B4F298" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 8"/></g>
+</svg>

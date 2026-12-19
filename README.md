@@ -1,137 +1,106 @@
-# 🚀 IR-Generator-Compiler
+<p align="center">
+  <a href="#trace-an-expression"><img width="100%" src=".github/readme/cover.svg" alt="IR Generator · Trace an expression"></a>
+</p>
 
-> A complete **Intermediate Code Generator Toolkit** for Compiler Design that transforms high-level expressions into machine-independent representations.
+<p align="center">
+  <a href="#trace-an-expression">Trace an expression</a> &nbsp; · &nbsp; <a href="#run-locally">Run locally</a> &nbsp; · &nbsp; <a href="#source-tour">Source tour</a> &nbsp; · &nbsp; <a href="#screenshot">Screenshot</a>
+</p>
 
----
+**IR Generator** turns an arithmetic expression into tokens, a syntax tree, postfix notation and three-address code. Follow a single assignment through the Python implementation, then change one operator and see what it costs.
 
-## 📌 Overview
+## Trace an expression
 
-This project implements a full pipeline of a **compiler front-end**, converting source expressions into:
-
-* ✅ Tokens (Lexical Analysis)
-* ✅ Abstract Syntax Tree (AST)
-* ✅ Postfix Notation (RPN)
-* ✅ Three Address Code (TAC)
-
-It also provides an **interactive UI using Streamlit** for visualization and step-by-step execution.
-
----
-
-## ✨ Features
-
-### 🔹 1. Lexical Analysis
-
-* Converts source code into tokens using regex-based tokenizer
-* Handles identifiers, numbers, operators, and syntax errors
----
-
-### 🔹 2. Syntax Analysis (Parser + AST)
-
-* Recursive-descent parser with operator precedence
-* Supports:
-
-  * Binary operations (+, -, *, /)
-  * Unary operations (−)
-  * Assignment statements
-* Generates structured AST
-
----
-
-### 🌳 3. AST Visualization
-
-* Graphical tree using pure SVG (no external libraries)
-* Color-coded nodes for better understanding
-* Also provides text-based tree representation
-
----
-
-### 🔁 4. Postfix Notation (RPN)
-
-* Converts expressions into postfix format
-* Provides **step-by-step execution**
-* Useful for stack-based evaluation
-
----
-
-### ⚙️ 5. Three Address Code (TAC)
-
-Generates multiple intermediate representations:
-
-* 📌 **Quadruples** → (op, arg1, arg2, result)
-* 📌 **Triples** → indexed representation
-* 📌 **Indirect Triples** → pointer-based structure
-
-💡 Includes **Common Subexpression Elimination (CSE)** optimization
-
----
-
-### 🖥️ 6. Interactive Web UI
-
-* Built using **Streamlit**
-
-* Sidebar navigation with multiple sections
-
-* Features:
-
-  * AST Visualization (SVG + Text)
-  * Postfix Conversion (with steps)
-  * TAC Generation (all formats)
-  * Token Inspector
-
-* Main app: 
-
----
-
-## 🧠 Architecture
-
-```
-  Input Expression
-       ↓
-   Lexer (Tokens)
-       ↓
-   Parser (AST)
-       ↓
- ┌───────────────┬───────────────┬───────────────┐
- │   AST View    │   Postfix     │      TAC      │
- │ (SVG + Text)  │   (RPN)       │ (3 Formats)   │
- └───────────────┴───────────────┴───────────────┘
+```text
+x = (a + b) * (b + a)
 ```
 
----
+There are three arithmetic operators on the page. How many arithmetic instructions will the generator emit?
 
-## 📂 Project Structure
+<details>
+<summary><strong>01 · Inspect the syntax tree</strong></summary>
 
+The assignment puts the product into `x`. Multiplication has two addition nodes beneath it. Their operands appear in opposite orders.
+
+| Node | Left | Right |
+| --- | --- | --- |
+| Product | `a + b` | `b + a` |
+| First addition | `a` | `b` |
+| Second addition | `b` | `a` |
+
+The parser preserves both branches. Reuse happens later, during code generation.
+
+</details>
+
+<details>
+<summary><strong>02 · Predict the postfix sequence</strong></summary>
+
+```text
+a b + b a + * x =
 ```
-├── App.py              # Streamlit UI
-├── Lexer.py           # Tokenizer
-├── Parser.py          # Parser + AST
-├── Postfix.py         # Postfix generator
-├── Codegen.py         # TAC generator
-├── ast_visual.py      # AST visualization (SVG)
+
+The converter visits operands before their operator. It emits the assignment target after the right-hand expression. Unary negation has its own `uminus` token.
+
+</details>
+
+<details>
+<summary><strong>03 · Count the instructions</strong></summary>
+
+**Two arithmetic instructions and one assignment.** The generator recognises `b + a` as the same calculation as `a + b`. It reuses `t1`.
+
+```text
+t1 = a + b
+t2 = t1 * t1
+x  = t2
 ```
----
 
-## 🎯 Learning Outcomes
+In the interface, switch from quadruples to triples to see how a result can be referenced by instruction index. Indirect triples add a separate pointer table.
 
-* Understanding of **compiler design phases**
-* Implementation of:
+</details>
 
-  * Lexical analysis
-  * Parsing techniques
-  * AST construction
-  * Intermediate code generation
-* Exposure to **code optimization (CSE)**
+<details>
+<summary><strong>Bonus · Replace both additions with subtraction</strong></summary>
 
----
+```text
+x = (a - b) * (b - a)
+```
+
+Now the generator needs three arithmetic instructions. Exchanging the operands of a subtraction changes the expression, so it computes `t1 = a - b` and `t2 = b - a` separately, then multiplies them.
+
+</details>
+
+## Run locally
+
+Use Python 3.11 or newer and start Streamlit from the project root. The filename starts with a capital **A**.
+
+```sh
+git clone https://github.com/Kalyan-23/IR-Generator-Compiler.git
+cd IR-Generator-Compiler
+python -m pip install streamlit
+python -m streamlit run App.py
+```
+
+<details>
+<summary><strong>Check the example from a Python console without Streamlit</strong></summary>
+
+```python
+from Parser import parse
+from Postfix import to_postfix
+from Codegen import generate_tac
+
+statements, tokens = parse("x = (a + b) * (b + a)")
+print(to_postfix(statements)[0])
+for instruction in generate_tac(statements).records:
+    print(instruction)
+```
+
+</details>
+
+## Source tour
+
+[Tokenise](Lexer.py) · [Parse](Parser.py) · [Draw the tree](ast_visual.py) · [Convert to postfix](Postfix.py) · [Generate code](Codegen.py) · [Open the UI source](App.py)
+
+The toolkit covers identifiers, numbers, arithmetic, unary minus, parentheses and assignments. Branches, loops and machine-code generation are outside its current scope.
 
 ## Screenshot
-<img width="1904" height="934" alt="Screenshot 2026-04-20 102838" src="https://github.com/user-attachments/assets/38cc4c6f-8daa-489a-a08f-6d37208cc67a" />
 
-
----
-## 🚀 Future Enhancements
-
-* Code optimization techniques (Dead Code Elimination, Constant Folding)
-* Support for control flow statements (if, while)
-* Assembly code generation
-* Export results as PDF/Excel
+![IR Generator — Streamlit interface 1](https://github.com/user-attachments/assets/38cc4c6f-8daa-489a-a08f-6d37208cc67a)
