@@ -15,6 +15,7 @@ All three forms are generated from the same internal list of TAC records.
 
 from __future__ import annotations
 from typing import List, Tuple, Dict, Any, Optional
+from optimizer import fold, names
 from Parser import ASTNode, AssignNode, BinOpNode, UnaryOpNode, NumberNode, IdentNode
 
 
@@ -34,7 +35,9 @@ class TACRecord:
 # ── TAC Generator ─────────────────────────────────────────────────────────────
 
 class TACGen:
-    def __init__(self):
+    def __init__(self, *, cse=True):
+        self.cse = cse
+        self._reserved = set()
         self._counter = 0
         self.records: List[TACRecord] = []
         self.steps:   List[Dict]      = []
@@ -42,6 +45,8 @@ class TACGen:
 
     def _tmp(self) -> str:
         self._counter += 1
+        while f"t{self._counter}" in self._reserved:
+            self._counter += 1
         return f"t{self._counter}"
 
     def _emit(self, rec: TACRecord, note: str = "", cse: bool = False):
@@ -73,7 +78,7 @@ class TACGen:
         if isinstance(node, UnaryOpNode):
             operand = self._visit(node.operand)
             k = self._key("uminus", operand)
-            if k in self._cse:
+            if self.cse and k in self._cse:
                 self._note_cse(self._cse[k], f"uminus {operand}")
                 return self._cse[k]
             t = self._tmp()
@@ -86,7 +91,7 @@ class TACGen:
             left  = self._visit(node.left)
             right = self._visit(node.right)
             k = self._key(node.op, left, right)
-            if k in self._cse:
+            if self.cse and k in self._cse:
                 self._note_cse(self._cse[k], f"{left} {node.op} {right}")
                 return self._cse[k]
             t = self._tmp()
@@ -100,6 +105,9 @@ class TACGen:
             if rhs != node.target:
                 self._emit(TACRecord("=", rhs, "", node.target),
                            f"Assign {rhs} → {node.target}")
+                # Reassigned inputs no longer describe the cached expression.
+                self._cse = {k: v for k, v in self._cse.items()
+                             if node.target not in k.split("|")[1:]}
             return node.target
 
         raise RuntimeError(f"Unknown AST node: {type(node)}")
@@ -112,14 +120,15 @@ class TACGen:
             "cse": True,
         })
 
-    def generate(self, stmts: List[ASTNode]):
+    def generate(self, stmts: List[ASTNode], *, fold_constants=False):
         """Generate TAC for all statements. Returns self for chaining."""
         self._counter = 0
         self.records  = []
         self.steps    = []
         self._cse     = {}
+        self._reserved = {name for stmt in stmts for name in names(stmt)}
         for stmt in stmts:
-            self._visit(stmt)
+            self._visit(fold(stmt) if fold_constants else stmt)
             self.steps.append({"op":"SEP","arg1":"","arg2":"","result":"",
                                 "note":"─── next statement ───","cse":False})
         return self
@@ -159,6 +168,8 @@ def as_triples(records: List[TACRecord]) -> List[Tuple]:
         a1 = idx_map.get(r.arg1, r.arg1) if r.arg1 else "-"
         a2 = idx_map.get(r.arg2, r.arg2) if r.arg2 else "-"
 
+        if r.op == "=":
+            a2 = r.result  # Keep the assignment destination visible.
         out.append((i, r.op, a1, a2))
 
         # map result to this index for future references
@@ -193,8 +204,8 @@ def as_indirect_triples(records: List[TACRecord]) -> Tuple[List[Tuple], List[Tup
 
 # ── Convenience wrapper ────────────────────────────────────────────────────────
 
-def generate_tac(stmts: List[ASTNode]) -> TACGen:
+def generate_tac(stmts: List[ASTNode], *, cse=True, fold_constants=False) -> TACGen:
     """Generate TAC and return the TACGen object (has .records and .steps)."""
-    gen = TACGen()
-    gen.generate(stmts)
+    gen = TACGen(cse=cse)
+    gen.generate(stmts, fold_constants=fold_constants)
     return gen

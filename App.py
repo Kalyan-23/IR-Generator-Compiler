@@ -12,6 +12,7 @@ What's in here:
   - Token Inspector tab inside AST view
 """
 
+import json
 import base64
 import sys, os, re
 sys.path.insert(0, os.path.dirname(__file__))
@@ -792,6 +793,8 @@ with col_in:
         show_steps_pf = st.checkbox("Show step-by-step", value=True, key="show_steps_pf")
 
     elif feature == "Three Address Code":
+        fold_constants = st.checkbox("Fold integer constants", value=True)
+        use_cse = st.checkbox("Reuse common expressions", value=True)
         show_steps_tac = st.checkbox("Show step-by-step", value=True, key="show_steps_tac")
         show_cse_steps = st.checkbox("Highlight CSE reuses", value=True, key="show_cse_steps")
 
@@ -801,7 +804,9 @@ with col_in:
 # ── Output panel ───────────────────────────────────────────────────────────────
 
 with col_out:
-    if not run:
+    if run:
+        st.session_state["built_source"] = (source, feature)
+    if st.session_state.get("built_source") != (source, feature):
         st.markdown(f"""
         <div class="empty">
           Choose an output view, edit the source program,<br>
@@ -968,17 +973,30 @@ with col_out:
     # ══════════════════════════════════════════════════════════════════════════
     elif feature == "Three Address Code":
 
-        gen  = generate_tac(stmts)
+        original = generate_tac(stmts, cse=False).records
+        gen = generate_tac(stmts, cse=use_cse, fold_constants=fold_constants)
         recs = gen.records
 
         cse_hits = sum(1 for s in gen.steps if s.get("cse"))
-        n_temps  = sum(1 for r in recs if r.result.startswith("t"))
+        n_temps  = sum(1 for r in recs if r.op != "=")
 
         st.markdown(
             metric_html((len(recs), "Instructions"), (n_temps, "Temporaries"), (cse_hits, "CSE Hits")),
             unsafe_allow_html=True
         )
 
+        st.caption(f"{len(original)} original instructions → {len(recs)} emitted. "
+                   "Folding covers integer addition, subtraction, multiplication and negation.")
+        with st.expander("Compare original and optimised instructions"):
+            before, after = st.columns(2)
+            for column, title, rows in [(before, "Original", original), (after, "Optimised", recs)]:
+                column.write(title)
+                column.code("\n".join(map(str, as_quadruples(rows))), language="text")
+        report = {"source": source, "fold_constants": fold_constants, "cse": use_cse,
+                  "original": as_quadruples(original), "quadruples": as_quadruples(recs),
+                  "triples": as_triples(recs), "pointers": as_indirect_triples(recs)[1]}
+        st.download_button("Download IR report", json.dumps(report, indent=2), "instructions.json",
+                           "application/json")
         tab_labels = [tac_mode, "All Formats"]
         if show_steps_tac: tab_labels.append("Step-by-Step")
         tabs = st.tabs(tab_labels)

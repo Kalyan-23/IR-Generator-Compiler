@@ -68,6 +68,14 @@ Now the generator needs three arithmetic instructions. Exchanging the operands o
 
 </details>
 
+## Compare optimisations
+
+Select **Three Address Code** and build `result = (2 + 3) * x + (2 + 3) * x`. Switch off both options, then enable them one at a time. The unoptimised version emits six instructions including assignment. Folding and reuse together bring it down to three.
+
+The [folding pass](optimizer.py) evaluates integer addition, subtraction, multiplication and negation. Division and decimal arithmetic stay explicit. The generator reserves source identifiers before allocating temporaries and invalidates expressions when an operand is reassigned. Download the JSON report to compare the original quadruples, optimised quadruples, triples and pointer table.
+
+Run `python -m unittest` for the regression suite. The tests use only the Python standard library.
+
 ## Run locally
 
 Use Python 3.11 or newer and start Streamlit from the project root. The filename starts with a capital **A**.
@@ -75,7 +83,7 @@ Use Python 3.11 or newer and start Streamlit from the project root. The filename
 ```sh
 git clone https://github.com/Kalyan-23/IR-Generator-Compiler.git
 cd IR-Generator-Compiler
-python -m pip install streamlit
+python -m pip install -r requirements.txt
 python -m streamlit run App.py
 ```
 
