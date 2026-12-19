@@ -4,7 +4,7 @@ parser.py — Recursive-Descent Parser + AST
 Grammar (precedence built-in):
 
   program   → statement* EOF
-  statement → (ID ASSIGN)? expr SEMI?
+  statement → (ID ASSIGN)? expr (SEMI | newline | EOF)
   expr      → term   ((+ | -) term)*
   term      → unary  ((* | /) unary)*
   unary     → - unary | factor          ← KEY FIX for -c in b*-c
@@ -134,6 +134,9 @@ class Parser:
         stmts = []
         while not self._match("EOF"):
             stmts.append(self._stmt())
+            previous = self._tokens[self._pos - 1]
+            if not self._match("EOF") and previous.type != "SEMI" and self._cur.line == previous.line:
+                raise ParseError("Expected ';' or a newline between statements", self._cur)
         return stmts
 
     def _stmt(self) -> ASTNode:

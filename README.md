@@ -112,3 +112,18 @@ The toolkit covers identifiers, numbers, arithmetic, unary minus, parentheses an
 ## Screenshot
 
 ![IR Generator — Streamlit interface 1](https://github.com/user-attachments/assets/38cc4c6f-8daa-489a-a08f-6d37208cc67a)
+
+## Headless compiler and diagnostics
+
+Use the compiler outside Streamlit for scripts and automated testing:
+
+```bash
+echo "x = (2 + 3) * 4; y = x + 1" | python compile_ir.py --fold-constants
+python compile_ir.py example.txt --no-cse
+python -m unittest -v
+```
+
+JSON output includes tokens, AST, postfix, quadruples, triples, indirect pointers,
+and the emitted instruction count. Invalid source returns a nonzero exit code
+with a diagnostic on stderr. Statements on the same line must use semicolons;
+newlines, including Windows CRLF, can separate statements.

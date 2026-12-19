@@ -39,3 +39,18 @@ class CompilerTests(unittest.TestCase):
     def test_invalid(self):
         with self.assertRaises(ParseError):
             parse("x=(a+)")
+
+
+    def test_statement_separators_and_crlf(self):
+        for text in ["x = 1 y = 2", "1 2", "a(b)"]:
+            with self.assertRaisesRegex(ParseError, "between statements"):
+                parse(text)
+        ast, _ = parse("x=1\r\ny=2\rz=3")
+        self.assertEqual(len(ast), 3)
+        self.assertEqual(len(parse("x=(1+\n2); y=4")[0]), 2)
+
+    def test_compile_report(self):
+        from compile_ir import compile_report
+        result = compile_report("x=(2+3)*4", fold_constants=True)
+        self.assertEqual(result["quadruples"], [("=", "20", "-", "x")])
+        self.assertEqual(result["instruction_count"], 1)

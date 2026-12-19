@@ -33,7 +33,7 @@ _SPEC = [
     ("LPAREN",   r"\("),
     ("RPAREN",   r"\)"),
     ("SEMI",     r";"),
-    ("NEWLINE",  r"\n"),
+    ("NEWLINE",  r"\r\n|\r|\n"),
     ("SKIP",     r"[ \t]+"),
     ("MISMATCH", r"."),
 ]
@@ -69,5 +69,5 @@ def tokenize(source: str) -> List[Token]:
         else:
             tokens.append(Token(kind, value, line, col))
 
-    tokens.append(Token("EOF", "", line, 0))
+    tokens.append(Token("EOF", "", line, len(source) - line_start + 1))
     return tokens
